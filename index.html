@@ -1,0 +1,283 @@
+import React, { useState, useMemo } from 'react';
+import { Search, ShieldCheck, Zap, Trophy, User, ChevronRight, Info, Star, ArrowLeft, Image as LucideImage } from 'lucide-react';
+
+// 特訓卡名稱與圖片連結的對應表
+const TRAINING_CARD_IMAGES = {
+  "SSR夏蘭特": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/halaand.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvaGFsYWFuZC5wbmciLCJpYXQiOjE3NzAwOTE0NDgsImV4cCI6MTgwMTYyNzQ0OH0.LsEHJbcnnHqt9JE-AsvB44aQzlv4f_LcTjBqLSiWjJk",
+  "SSR盧卡古": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/lukaku.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvbHVrYWt1LnBuZyIsImlhdCI6MTc3MDA5MTQ5MSwiZXhwIjoxODAxNjI3NDkxfQ.YmNimJ2nRlvM3tPXDqLlHEKy5wgF-dvh32fKOSH_NVY",
+  "SSR紐尼斯": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/nuens.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvbnVlbnMucG5nIiwiaWF0IjoxNzcwMDkxNTI2LCJleHAiOjE4MDE2Mjc1MjZ9.wCkC99FKN8csefosWnzPEAKccVRcvdfdt2k3eH6M9_U",
+  "SSR本田圭右": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/sontraining.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3Ivc29udHJhaW5pbmcucG5nIiwiaWF0IjoxNzcwMDkxNTQzLCJleHAiOjE4MDE2Mjc1NDN9.i9Ieg0c03wESNLuaZpoGYsAOxgLlfvlsKa1R2HukpgY",
+  "SR上田綺世": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/uptin.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci91cHRpbi5wbmciLCJpYXQiOjE3NzAwOTMxMzUsImV4cCI6MTgwMTYyOTEzNX0.wWdr57FfNQ3JQ6qIoyPHYWyU0Ep-fw1MntI53s2iCz0",
+  "SSR伊東純也": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/east.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvZWFzdC5wbmciLCJpYXQiOjE3NzAwOTE3NTksImV4cCI6MTgwMTYyNzc1OX0.DXVBJQLAVLeghMOiLk91X748UHYZvHG9DmYDZEwe31E",
+  "SSR迪奧靴南迪斯": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/hernamdes.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvaGVybmFtZGVzLnBuZyIsImlhdCI6MTc3MDA5MTQ1MywiZXhwIjoxODAxNjI3NDUzfQ.UHu81s7Rlm_hUlGf29VaTA8Qad1hWqw0mCNCXfGWtI8",
+  "SSR孫興慜": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/sontraining.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3Ivc29udHJhaW5pbmcucG5nIiwiaWF0IjoxNzcwMDkxODQ1LCJleHAiOjE4MDE2Mjc4NDV9.ukIp-JamOU6B7OgyH5_QjJAgounqrf9dto_LJakSkbU",
+  "SR拉奧比特": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/labee.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9sYWJlZS5wbmciLCJpYXQiOjE3NzAwOTMxMDUsImV4cCI6MTgwMTYyOTEwNX0.2F1lHhR1DC98hd4kGXEMURXqjPErnj7NmTxapkl5IU8",
+  "SR比蘭莊臣": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/johnson.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9qb2huc29uLnBuZyIsImlhdCI6MTc3MDA5MzEwMCwiZXhwIjoxODAxNjI5MTAwfQ.SUJCI8DTdStKxyMIJTKFYZVWzL36imYITHYaOGpvZ0g",
+  "SSR堅南耶迪斯": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/kinnamtraining.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3Iva2lubmFtdHJhaW5pbmcucG5nIiwiaWF0IjoxNzcwMDkxNTkxLCJleHAiOjE4MDE2Mjc1OTF9.5Ayvv7u-bX3RMHRrVdUZsFQlvpsvHRSNSy1WlISKV08",
+  "SSR魔迪": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/modric.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvbW9kcmljLnBuZyIsImlhdCI6MTc3MDA5MTUwOSwiZXhwIjoxODAxNjI3NTA5fQ.fb4CNpVi8FH7seJK5SEBQ79pr3sy4qxQDUtNrt25bwo",
+  "SR丹尼爾柏利祖": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/parklee.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9wYXJrbGVlLnBuZyIsImlhdCI6MTc3MDA5MzIxMCwiZXhwIjoxODAxNjI5MjEwfQ.0lM9p9366iH-VXqb9oFiCapjAaa9GbceN7rRQSxwdic",
+  "SR洛迪高德保羅": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/paul.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9wYXVsLnBuZyIsImlhdCI6MTc3MDA5MzEyMCwiZXhwIjoxODAxNjI5MTIwfQ.Kd8zlAlRIhG2qKje51aX1GiF8Lv_6VLbZcATGrsjww8",
+  "SR遠藤航": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/japanlong.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9qYXBhbmxvbmcucG5nIiwiaWF0IjoxNzcwMDkzMDkzLCJleHAiOjE4MDE2MjkwOTN9.4-ntdG0p9Tunz5VlntThKIM33zI1J9n54X0b_miMU3s",
+  "SSR湯母利": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/tom.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvdG9tLnBuZyIsImlhdCI6MTc3MDA5MTU1NiwiZXhwIjoxODAxNjI3NTU2fQ.ZqjmNiSnrGm0Ll8TPxDFU-AiejKis0Ql-S7I92yMI_4",
+  "SSR迪格欄賴斯": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/Ricetraining.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvUmljZXRyYWluaW5nLnBuZyIsImlhdCI6MTc3MDA5MTUzNSwiZXhwIjoxODAxNjI3NTM1fQ.Yo6fLE_aftW-iwMRs2SrybNpGHEDe528kUZg9p_NFvc",
+  "SR雲比沙卡": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/vanbeesaka.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci92YW5iZWVzYWthLnBuZyIsImlhdCI6MTc3MDA5MzE0MSwiZXhwIjoxODAxNjI5MTQxfQ.p_1nBOMjz9WTOBgqDgFdA2FRyjozbcoDG-XQv9BKpCI",
+  "SSR馬天尼斯": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/martines.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvbWFydGluZXMucG5nIiwiaWF0IjoxNzcwMDkxNDk5LCJleHAiOjE4MDE2Mjc0OTl9.qxQqnF6PGYyNCHn7Yf-b_DUCrf8zgNO_Gw9ccDp5Vps",
+  "SR馬高卡尼斯治": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/marco.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9tYXJjby5wbmciLCJpYXQiOjE3NzAwOTMxMTAsImV4cCI6MTgwMTYyOTExMH0.F0sBbJbdPHmnLbrSSq8FLAK3Hk1mNdJJI5FwMwXBglQ",
+  "SR恩尼森馬": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/srsoma.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9zcnNvbWEucG5nIiwiaWF0IjoxNzcwMDkzMTI4LCJleHAiOjE4MDE2MjkxMjh9.XIyzhAexeewuAwtlLVHNA1CCN_GyDGUE7pn90r0WoEY",
+  "SSR丹尼爾卡華積": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/carvajake.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvY2FydmFqYWtlLnBuZyIsImlhdCI6MTc3MDA5MTQ0MywiZXhwIjoxODAxNjI3NDQzfQ.0WdgQtKZREXXrjEnevgLgzB-iTvV5A1TYEgl2lnTjY4",
+  "SSR米奇雲迪分": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/vandeven.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvdmFuZGV2ZW4ucG5nIiwiaWF0IjoxNzcwMDkxNTc1LCJleHAiOjE4MDE2Mjc1NzV9.T_wwZGfQB47VpADZm2iHc6rz7od8oy8-5WwUDFTyNBk",
+  "SSR巴斯東尼": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/training%20ssr/bastoni.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ0cmFpbmluZyBzc3IvYmFzdG9uaS5wbmciLCJpYXQiOjE3NzAwOTE0MzcsImV4cCI6MTgwMTYyNzQzN30.sA4JAxNatYizynnYNovbilF1uXDzK1jQkJk_aBOgkCs",
+  "SSR進攻基礎訓練": "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/Training%20Sr/attack.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJUcmFpbmluZyBTci9hdHRhY2sucG5nIiwiaWF0IjoxNzcwMDk0OTI2LCJleHAiOjE4MDE2MzA5MjZ9.rjXY16i3D--jL00ETFeTgFEW3I1ooiWDKR0bcTSslOY"
+};
+
+// 輔助函式：標準化名稱並獲取圖片
+const getTrainingCardImage = (name) => {
+  if (!name || name === "N/A") return null;
+  const cleanName = name.replace(/\s+/g, '');
+  return TRAINING_CARD_IMAGES[cleanName] || TRAINING_CARD_IMAGES[name];
+};
+
+// 球員資料庫
+const INITIAL_PLAYER_DATA = [
+  { id: 1, name: "基斯坦奴朗拿度", style: "CF 前鋒", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/c7.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9jNy5wbmciLCJpYXQiOjE3NzAwODgyOTksImV4cCI6MTgwMTYyNDI5OX0.HUjZV1WEOyeqmK7ppwAXl7QT_Qi7oWbKh6PjE5D_cvY", t1: "SSR夏蘭特", t2: "SSR盧卡古", t3: "SSR紐尼斯", t4: "SSR本田圭右", t5: "SSR進攻基礎訓練", t6: "SR上田綺世", bonus: "SSR夏蘭特" },
+  { id: 2, name: "孫興慜", style: "CF 防線突破者", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Heang-Min%20Son.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9IZWFuZy1NaW4gU29uLnBuZyIsImlhdCI6MTc3MDA4ODMxNiwiZXhwIjoxODAxNjI0MzE2fQ.pcI9xeLGEkiqwENN_6tv3dTj_h8jUoYJk2M2VKqgYYU", t1: "SSR夏蘭特", t2: "SSR紐尼斯", t3: "SSR本田圭右", t4: "SSR進攻基礎訓練", t5: "SR上田綺世", t6: "N/A", bonus: "SSR紐尼斯" },
+  { id: 3, name: "本田圭右", style: "RM 邊鋒", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Keisuke%20Honda.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9LZWlzdWtlIEhvbmRhLnBuZyIsImlhdCI6MTc3MDA4ODMyMiwiZXhwIjoxODAxNjI0MzIyfQ.ebJy3wt7oT4l9htF2YBdKdC8bqKHN8YJA-hHt7KXAYk", t1: "SSR伊東純也", t2: "SSR迪奧靴南迪斯", t3: "SSR孫興慜", t4: "SR拉奧比特", t5: "SR比蘭莊臣", t6: "SSR堅南耶迪斯", bonus: "SSR孫興慜" },
+  { id: 4, name: "祖奧柏度", style: "AM 攻擊手", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Joao%20Pedro.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9Kb2FvIFBlZHJvLnBuZyIsImlhdCI6MTc3MDA4ODM2NiwiZXhwIjoxODAxNjI0MzY2fQ.xluLHRNkfEymQD7TxrcukpUyMjct0s8mucx4wVswZ9o", t1: "SSR堅南耶迪斯", t2: "SSR本田圭右", t3: "SSR進攻基礎訓練", t4: "SSR魔迪", t5: "SR拉奧比特", t6: "SR丹尼爾柏利祖", bonus: "SSR本田圭右" },
+  { id: 5, name: "艾沙拉維", style: "LM 邊鋒", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Stephan%20El%20Shaaray.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9TdGVwaGFuIEVsIFNoYWFyYXkucG5nIiwiaWF0IjoxNzcwMDg4MzQyLCJleHAiOjE4MDE2MjQzNDJ9.OvrJiwrIyWHeHUR_rlYPB3drhzPn-9UhrFinUcqbDlM", t1: "SSR伊東純也", t2: "SSR迪奧靴南迪斯", t3: "SSR孫興慜", t4: "SR拉奧比特", t5: "SR比蘭莊臣", t6: "SR洛迪高德保羅", bonus: "SSR孫興慜" },
+  { id: 6, name: "華維迪", style: "DM 正中場", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/vaverde.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC92YXZlcmRlLnBuZyIsImlhdCI6MTc3MDA4ODM0OWwiZXhwIjoxODAxNjI0MzQ5fQ.yv1UhOYwleFZmH3xRu05L4cE4IcZkCdHDEo3AJgLNB4", t1: "SR遠藤航", t2: "SSR湯母利", t3: "SSR迪奧靴南迪斯", t4: "SSR迪格欄賴斯", t5: "SSR魔迪", t6: "SR雲比沙卡", bonus: "SSR魔迪" },
+  { id: 7, name: "森馬", style: "GK 傳統GK", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/n%20Sommer.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9uIFNvbW1lci5wbmciLCJpYXQiOjE3NzAwODgzMjgsImV4cCI6MTgwMTYyNDMyOH0.eWirjWSKznXumms9KgIDwBQhNJ-uTyQEtBdxmPmrnuc", t1: "SSR馬天尼斯", t2: "SR馬高卡尼斯治", t3: "SR恩尼森馬", t4: "SSR馬天尼斯", t5: "SSR馬天尼斯", t6: "SSR馬天尼斯", bonus: "SSR馬天尼斯" },
+  { id: 8, name: "阿歷辛迪路", style: "CB 搶截者", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Alexsandro%20Ribel.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9BbGV4c2FuZHJvIFJpYmVsLnBuZyIsImlhdCI6MTc3MDA4ODI4NywiZXhwIjoxODAxNjI0Mjg3fQ.hmv-kpyNwEatmuigGsU6sBzPnJIId6kEpfnhTlezlSQ", t1: "SSR湯母利", t2: "SSR丹尼爾卡華積", t3: "SSR米奇雲迪分", t4: "SSR魔迪", t5: "SSR迪奧靴南迪斯", t6: "SSR迪格欄賴斯", bonus: "SSR湯母利" },
+  { id: 9, name: "加迪", style: "CB 搶截者", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Federico%20Gatti.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9GZWRlcmljbyBHYXR0aS5wbmciLCJpYXQiOjE3NzAwODgzMDksImV4cCI6MTgwMTYyNDMwOX0.i8152YG6If5BuHGSvpLjf95aQ8l54tqb4AsOBYd3zQI", t1: "SSR湯母利", t2: "SSR丹尼爾卡華積", t3: "SSR米奇雲迪分", t4: "SSR魔迪", t5: "SSR迪奧靴南迪斯", t6: "SR遠藤航", bonus: "SSR湯母利" },
+  { id: 10, name: "拿侯爾摩連拿", style: "RB 攻擊型", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Nahuel%20Molina.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9OYWh1ZWwgTW9saW5hLnBuZyIsImlhdCI6MTc3MDA4ODMzNSwiZXhwIjoxODAxNjI0MzM1fQ.Et-UVQKlEdsmVYB7kOMsV6DIih_tcB-MOgUcLpgDIGo", t1: "SSR迪奧靴南迪斯", t2: "SSR巴斯東尼", t3: "SSR丹尼爾卡華積", t4: "SSR湯母利", t5: "SR雲比沙卡", t6: "SR遠藤航", bonus: "SSR迪奧靴南迪斯" },
+  { id: 11, name: "長友佑都", style: "LB 攻擊型", image: "https://vgkahmefqqztzmxwcunu.supabase.co/storage/v1/object/sign/football/Yuto%20Nagatomo.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zZjlhMzZkZS00ZTJlLTQxOWItOWMzNS0zZjdjY2I4YTNlMWYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJmb290YmFsbC9ZdXRvIE5hZ2F0b21vLnBuZyIsImlhdCI6MTc3MDA4ODM1OSwiZXhwIjoxODAxNjI0MzU5fQ.0NXOiGqRYWBqrDEJbbWIf6-nFCS752mEZYxRWd4S35c", t1: "SSR迪奧靴南迪斯", t2: "SSR巴斯東尼", t3: "SSR丹尼爾卡華積", t4: "SSR湯母利", t5: "SR雲比沙卡", t6: "SR遠藤航", bonus: "SSR迪奧靴南迪斯" }
+];
+
+// 球員照片組件 (Hero)
+const PlayerPhoto = ({ src, name, variant = "list" }) => {
+  const [error, setError] = useState(false);
+  
+  if (variant === "hero") {
+    return (
+      <div className="w-48 h-48 md:w-60 md:h-60 rounded-[3.5rem] overflow-hidden bg-white border-4 border-white shadow-2xl flex items-center justify-center relative ring-8 ring-slate-100/50">
+        {(!src || error) ? (
+          <User size={80} className="text-slate-200" />
+        ) : (
+          <img src={src} alt={name} onError={() => setError(true)} className="w-full h-full object-cover transition-transform hover:scale-105 duration-700" />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-24 h-24 shrink-0 rounded-[2rem] overflow-hidden bg-white border border-slate-100 shadow-sm flex items-center justify-center">
+      {(!src || error) ? (
+        <User size={32} className="text-slate-100" />
+      ) : (
+        <img src={src} alt={name} onError={() => setError(true)} className="w-full h-full object-cover" />
+      )}
+    </div>
+  );
+};
+
+// 重構後的特訓卡片組件：最大化圖片顯示
+const TrainingCard = ({ label, name, color }) => {
+  const cardImg = getTrainingCardImage(name);
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <div className="relative group flex flex-col rounded-3xl overflow-hidden bg-white shadow-lg border border-slate-100 transition-all hover:shadow-2xl hover:-translate-y-1 h-full min-h-[180px]">
+      {/* 頂部特訓標籤：疊加在圖片上以節省空間 */}
+      <div className="absolute top-2 left-2 z-10">
+        <span className={`px-2 py-0.5 rounded-lg ${color} text-white text-[9px] font-black uppercase tracking-tighter opacity-90 shadow-sm`}>
+          {label}
+        </span>
+      </div>
+
+      {/* 圖片容器：佔據大部分空間 */}
+      <div className="flex-1 w-full bg-slate-50 flex items-center justify-center p-1 overflow-hidden">
+        {(cardImg && !imgError) ? (
+          <img 
+            src={cardImg} 
+            alt={name} 
+            onError={() => setImgError(true)} 
+            className="w-full h-full object-contain transform group-hover:scale-110 transition-transform duration-500" 
+          />
+        ) : (
+          <div className={`w-full h-full flex items-center justify-center bg-opacity-5 ${color}`}>
+            <Zap size={32} className={color.replace('bg-', 'text-')} opacity={0.2} />
+          </div>
+        )}
+      </div>
+      
+      {/* 底部文字區域：保持精簡 */}
+      <div className="bg-white p-2 border-t border-slate-50 text-center">
+        <div className="text-[11px] font-black text-slate-800 break-words leading-tight">
+          {(!name || name === "N/A") ? <span className="text-slate-200 italic">無配置</span> : name}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
+
+  const filteredPlayers = useMemo(() => {
+    return INITIAL_PLAYER_DATA.filter(player =>
+      player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      player.style.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [searchTerm]);
+
+  const trainingSlots = [
+    { label: "特訓 1", key: "t1", color: "bg-blue-600" },
+    { label: "特訓 2", key: "t2", color: "bg-blue-500" },
+    { label: "特訓 3", key: "t3", color: "bg-indigo-500" },
+    { label: "特訓 4", key: "t4", color: "bg-green-600" },
+    { label: "特訓 5", key: "t5", color: "bg-green-500" },
+    { label: "特訓 6", key: "t6", color: "bg-teal-500" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans pb-16">
+      {/* Header */}
+      <header className="bg-slate-900 text-white pt-10 pb-12 px-6 sticky top-0 z-20 rounded-b-[4rem] shadow-2xl">
+        <div className="max-w-xl mx-auto text-center">
+          <div className="flex items-center justify-center gap-3 mb-10">
+            <div className="p-3 bg-blue-600 rounded-2xl shadow-lg">
+              <Trophy size={28} className="text-white" />
+            </div>
+            <div className="text-left">
+              <h1 className="text-2xl font-black tracking-tighter uppercase italic leading-none">Sega FM Hub</h1>
+              <p className="text-[10px] text-blue-400 font-black tracking-[0.4em] uppercase mt-1">Player Training Center</p>
+            </div>
+          </div>
+          
+          <div className="relative group max-w-sm mx-auto">
+            <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-400" size={20} />
+            <input
+              type="text"
+              placeholder="搜尋球員名稱或風格..."
+              className="w-full pl-16 pr-8 py-5 rounded-full bg-slate-800/80 border-2 border-slate-700/50 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all font-bold shadow-inner"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+      </header>
+
+      <main className="px-4 -mt-6 max-w-2xl mx-auto relative z-20">
+        {selectedPlayer ? (
+          /* 詳細資料模式 */
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-500">
+            <button 
+              onClick={() => setSelectedPlayer(null)}
+              className="mb-6 flex items-center gap-2 text-slate-900 font-black text-sm py-3.5 px-8 bg-white rounded-full shadow-xl active:scale-95 transition-all hover:bg-blue-50"
+            >
+              <ArrowLeft size={20} /> 返回名單
+            </button>
+            
+            <div className="bg-white rounded-[4.5rem] p-6 md:p-10 shadow-2xl border border-white overflow-hidden text-center">
+              <div className="flex flex-col items-center mb-10">
+                <PlayerPhoto src={selectedPlayer.image} name={selectedPlayer.name} variant="hero" />
+                <div className="mt-8">
+                  <span className="bg-blue-600 text-white text-[10px] font-black px-5 py-2 rounded-full uppercase tracking-[0.3em] shadow-xl shadow-blue-200">
+                    {selectedPlayer.style}
+                  </span>
+                  <h2 className="text-4xl font-black text-slate-900 mt-5 tracking-tight">{selectedPlayer.name}</h2>
+                </div>
+              </div>
+
+              {/* 重構後的特訓網格：改為 3 列或 2 列視螢幕寬度而定 */}
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+                {trainingSlots.map((slot) => (
+                  <TrainingCard 
+                    key={slot.key}
+                    label={slot.label}
+                    name={selectedPlayer[slot.key]}
+                    color={slot.color}
+                  />
+                ))}
+              </div>
+
+              {/* 加數值區域 (帶超大圖片) */}
+              <div className="p-8 rounded-[3.5rem] bg-slate-900 text-white shadow-2xl relative overflow-hidden group">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-600/30 to-transparent"></div>
+                <div className="relative z-10 flex flex-col items-center gap-6">
+                  <div className="flex items-center gap-2">
+                    <Star size={20} className="text-yellow-400" fill="currentColor" />
+                    <span className="font-black text-xs uppercase tracking-[0.4em] text-slate-400">核心加數值訓練卡</span>
+                  </div>
+                  
+                  {getTrainingCardImage(selectedPlayer.bonus) && (
+                    <div className="w-48 h-48 md:w-56 md:h-56 rounded-3xl bg-white/5 p-4 backdrop-blur-sm border border-white/10 shadow-inner overflow-hidden">
+                      <img 
+                        src={getTrainingCardImage(selectedPlayer.bonus)} 
+                        alt="Bonus Card" 
+                        className="w-full h-full object-contain drop-shadow-2xl"
+                      />
+                    </div>
+                  )}
+                  
+                  <div className="text-center">
+                    <p className="text-3xl font-black text-yellow-400 tracking-tight drop-shadow-lg leading-tight mb-2">
+                      {selectedPlayer.bonus || '未配置'}
+                    </p>
+                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Attribute Boost Card Selected</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          /* 球員列表模式 */
+          <div className="space-y-5">
+            <div className="flex items-center justify-between px-6 mb-2">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em]">
+                DATABASE ({filteredPlayers.length})
+              </span>
+            </div>
+
+            {filteredPlayers.length > 0 ? (
+              <div className="grid grid-cols-1 gap-5">
+                {filteredPlayers.map(player => (
+                  <div 
+                    key={player.id}
+                    onClick={() => setSelectedPlayer(player)}
+                    className="bg-white p-5 rounded-[3.5rem] shadow-lg border border-slate-100 flex items-center gap-6 active:scale-[0.97] transition-all cursor-pointer hover:shadow-2xl hover:border-blue-200 group relative overflow-hidden"
+                  >
+                    <div className="absolute right-0 top-0 w-32 h-full bg-gradient-to-l from-slate-50/50 to-transparent"></div>
+                    <PlayerPhoto src={player.image} name={player.name} variant="list" />
+                    
+                    <div className="flex-1 relative z-10">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[9px] font-black text-blue-700 bg-blue-100 px-3 py-1 rounded-full uppercase tracking-wider">
+                          {player.style.split(' ')[0]}
+                        </span>
+                      </div>
+                      <h3 className="font-black text-slate-900 text-2xl tracking-tighter group-hover:text-blue-600 transition-colors">{player.name}</h3>
+                      <p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest leading-none">{player.style.split(' ')[1] || player.style}</p>
+                    </div>
+
+                    <div className="w-14 h-14 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-blue-600 group-hover:text-white transition-all shadow-inner relative z-10">
+                      <ChevronRight size={28} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-32 bg-white rounded-[4rem] border-4 border-dashed border-slate-100 shadow-inner text-slate-300 font-black">No Players Found</div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer className="mt-16 mb-12 text-center opacity-30">
+        <p className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-500">
+          Sega FM Training Database v3.0
+        </p>
+      </footer>
+    </div>
+  );
+}
